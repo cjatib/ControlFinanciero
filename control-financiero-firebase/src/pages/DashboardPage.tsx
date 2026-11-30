@@ -12,9 +12,11 @@ import { useMonthlyBudgets } from '@/hooks/useMonthlyBudgets';
 import { useTransactions } from '@/hooks/useTransactions';
 import { formatCurrency } from '@/lib/format';
 import { calculateBudgetProgress } from '@/services/budget/budgetMath';
+import { calculateSpendableBalance } from '@/services/dashboard/spendableBalance';
 import { previousMonth } from '@/services/analytics/financialAnalytics';
 import { resolveMonthlyBudget } from '@/services/budget/resolveMonthlyBudget';
 import { resolveBudgetIncome } from '@/services/budget/resolveBudgetIncome';
+import type { ResolvedBudgetIncome } from '@/services/budget/resolveBudgetIncome';
 import { calculateSummary, filterTransactionsByMonth, getCurrentMonthValue } from '@/services/summary/summaryService';
 import type { BudgetGroup } from '@/types/budget';
 
@@ -31,21 +33,52 @@ function MonthPicker({ month, onChange }: { month: string; onChange: (value: str
   );
 }
 
-function EmptyBudgetCard() {
+function EmptyBudgetCard({
+  income, month, currency,
+}: {
+  income: ResolvedBudgetIncome;
+  month: string;
+  currency: 'CLP';
+}) {
+  const historical = month < getCurrentMonthValue();
+  const registeredSalary = income.source === 'historical_salary' || income.source === 'monthly_salary';
   return (
     <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-ink">Distribución del sueldo</h2>
+          <h2 className="text-xl font-extrabold text-ink">
+            {historical ? 'Sin distribución histórica' : 'Distribución del sueldo'}
+          </h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            Crea tu presupuesto mensual con cuantos grupos necesites. Aquí verás lo gastado, ahorrado y lo que falta para cada objetivo.
+            {historical
+              ? 'No existe un plan guardado para este mes ni uno anterior. Los porcentajes creados después no se aplican retroactivamente.'
+              : 'Todavía no hay un plan de distribución para este mes. Configúralo para medir tus gastos y objetivos.'}
           </p>
         </div>
         <span className="rounded-2xl bg-accent/15 p-3 text-2xl" aria-hidden="true">📊</span>
       </div>
-      <Link to="/plan" className="flex min-h-12 items-center justify-center rounded-2xl bg-accent px-4 text-sm font-extrabold text-slate-950">
-        Configurar mi plan
-      </Link>
+      {registeredSalary && income.amount !== null ? (
+        <div className="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3">
+          <p className="text-xs font-semibold text-emerald-300">Sueldo registrado en Movimientos · {month}</p>
+          <p className="mt-1 text-2xl font-extrabold text-ink">{formatCurrency(income.amount, currency)}</p>
+        </div>
+      ) : income.amount !== null ? (
+        <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3">
+          <p className="text-xs font-semibold text-amber-200">Sueldo base provisional · {month}</p>
+          <p className="mt-1 text-2xl font-extrabold text-ink">{formatCurrency(income.amount, currency)}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-400">No hay un sueldo registrado para este mes.</p>
+      )}
+      {historical ? (
+        <Link to="/history" className="flex min-h-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-4 text-sm font-bold text-slate-100">
+          Ver movimientos históricos
+        </Link>
+      ) : (
+        <Link to={'/plan?month=' + month} className="flex min-h-12 items-center justify-center rounded-2xl bg-accent px-4 text-sm font-extrabold text-slate-950">
+          Configurar mi plan
+        </Link>
+      )}
     </Card>
   );
 }
@@ -63,9 +96,9 @@ export function DashboardPage() {
     ? { ...budget, incomeAmount: budgetIncome.amount }
     : budget;
   const groups: BudgetGroup[] = budget?.groups ?? [];
-  const { totals: savingsTotals, error: savingsError } = useBudgetSavings(groups, month);
+  const { totals: savingsTotals, loading: savingsLoading, error: savingsError } = useBudgetSavings(groups, month);
 
-  if (transactionsLoading || budgetLoading) {
+  if (transactionsLoading || budgetLoading || savingsLoading) {
     return <Loader label="Preparando tu resumen financiero..." />;
   }
 
@@ -75,6 +108,11 @@ export function DashboardPage() {
   const summary = calculateSummary(monthTransactions);
   const currency = profile?.currency ?? 'CLP';
   const progress = effectiveBudget ? calculateBudgetProgress(effectiveBudget, monthTransactions, savingsTotals) : [];
+  const spendable = calculateSpendableBalance(summary, progress);
+  const committedAmount = summary.totalExpense + spendable.recordedSavings;
+  const committedPercentage = summary.totalIncome > 0
+    ? Math.round(committedAmount / summary.totalIncome * 100)
+    : 0;
   const linkedCategoryIds = new Set(groups.filter((group) => group.kind === 'expense').flatMap((group) => group.categoryIds));
   const unassignedExpenseAmount = monthTransactions
     .filter((tx) => tx.type === 'expense' && !linkedCategoryIds.has(tx.categoryId))
@@ -105,28 +143,44 @@ export function DashboardPage() {
 
       <Card className="overflow-hidden border-0 bg-[#B7C6FA] p-5 text-[#24365f] sm:p-7">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-[#344b83] px-4 py-2 text-xs font-bold text-[#e9efff]">Saldo de movimientos</span>
+          <span className="rounded-full bg-[#344b83] px-4 py-2 text-xs font-bold text-[#e9efff]">Disponible para gastar</span>
           <span className="rounded-full bg-[#344b83] px-3 py-2 text-xs font-bold text-[#e9efff]">CLP</span>
         </div>
-        <p className="mt-12 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          {formatCurrency(summary.balance, currency)}
+        <p className="mt-9 break-words text-4xl font-extrabold tracking-tight sm:text-5xl" aria-label="Disponible para gastar">
+          {savingsError ? 'No disponible' : formatCurrency(spendable.availableToSpend, currency)}
         </p>
-        {summary.totalIncome > 0 ? (
-          <div className="mt-7 space-y-2">
-            <div className="flex justify-between text-xs font-semibold text-[#344b83]">
-              <span>Proporción gastada de los ingresos registrados</span>
-              <span>{Math.round(summary.totalExpense / summary.totalIncome * 100)}%</span>
+        <div className="mt-5 space-y-2 rounded-2xl bg-[#6883bf]/15 px-3 py-3 text-sm font-semibold text-[#344b83]">
+          <div className="flex items-center justify-between gap-3">
+            <span>Saldo de movimientos</span>
+            <span className="tabular-nums">{formatCurrency(spendable.movementsBalance, currency)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span>Aportes de ahorro vinculados</span>
+            <span className="tabular-nums">
+              {savingsError ? 'Sin datos' : '−' + formatCurrency(spendable.recordedSavings, currency)}
+            </span>
+          </div>
+        </div>
+        {summary.totalIncome > 0 && !savingsError ? (
+          <div className="mt-5 space-y-2">
+            <div className="flex justify-between gap-3 text-xs font-semibold text-[#344b83]">
+              <span>Ingresos destinados a gastos y ahorro</span>
+              <span>{committedPercentage}%</span>
             </div>
             <div className="h-3 overflow-hidden rounded-full bg-[#6883bf]/20" role="progressbar"
+              aria-label="Porcentaje de ingresos destinados a gastos y ahorro"
               aria-valuemin={0} aria-valuemax={100}
-              aria-valuenow={Math.round(Math.min(100, summary.totalExpense / summary.totalIncome * 100))}>
+              aria-valuenow={Math.max(0, Math.min(100, committedPercentage))}>
               <div className="h-full rounded-full bg-[#4665a8]" style={{
-                width: String(Math.min(100, summary.totalExpense / summary.totalIncome * 100)) + '%',
-              }} />
+                width: String(Math.max(0, Math.min(100, committedPercentage))) + '%' }} />
             </div>
           </div>
-        ) : <p className="mt-7 text-xs font-semibold text-[#344b83]">Sin ingresos registrados para calcular proporción de gasto.</p>}
-        <p className="mt-1 text-xs leading-5 text-[#344b83]">Ingresos menos gastos registrados en este mes. No representa el saldo bancario ni descuenta los ahorros por segunda vez.</p>
+        ) : null}
+        <p className="mt-3 text-xs leading-5 text-[#344b83]">
+          {savingsError
+            ? 'No se pudo calcular el disponible porque faltan aportes de ahorro. Revisa la conexión antes de usar este importe.'
+            : 'Ingresos menos gastos y aportes reales a ahorros vinculados del mes. No es un saldo bancario; evita registrar el mismo ahorro también como gasto.'}
+        </p>
       </Card>
 
       <div className="grid grid-cols-2 gap-3">
@@ -161,7 +215,7 @@ export function DashboardPage() {
             </Card>
           ) : null}
         </>
-      ) : <EmptyBudgetCard />}
+      ) : <EmptyBudgetCard income={budgetIncome} month={month} currency={currency} />}
 
       <FinancialInsights
         currency={currency}

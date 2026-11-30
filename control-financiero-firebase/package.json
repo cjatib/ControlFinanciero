@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test:budget": "node --test tests/budget-inheritance.test.mjs",
     "test:analytics": "node --test tests/financial-analytics.test.mjs",
-    "test": "node --test tests/budget-inheritance.test.mjs tests/financial-analytics.test.mjs tests/historical-report.test.mjs tests/report-export.test.mjs tests/report-pdf.test.mjs tests/pwa.test.mjs tests/hosting-config.test.mjs tests/security-dependencies.test.mjs tests/dashboard-savings.test.mjs tests/history-filters.test.mjs tests/form-ux.test.mjs tests/budget-income.test.mjs",
+    "test": "node --test tests/budget-inheritance.test.mjs tests/financial-analytics.test.mjs tests/historical-report.test.mjs tests/report-export.test.mjs tests/report-pdf.test.mjs tests/pwa.test.mjs tests/hosting-config.test.mjs tests/security-dependencies.test.mjs tests/dashboard-savings.test.mjs tests/history-filters.test.mjs tests/form-ux.test.mjs tests/budget-income.test.mjs tests/historical-salary-ui.test.mjs tests/spendable-balance.test.mjs",
     "test:reports": "node --test tests/historical-report.test.mjs",
     "test:export": "node --test tests/report-export.test.mjs",
     "test:pdf": "node --test tests/report-pdf.test.mjs",
@@ -21,7 +21,9 @@
     "test:dashboard": "node --test tests/dashboard-savings.test.mjs",
     "test:history": "node --test tests/history-filters.test.mjs",
     "test:forms": "node --test tests/form-ux.test.mjs",
-    "test:budget-income": "node --test tests/budget-income.test.mjs"
+    "test:budget-income": "node --test tests/budget-income.test.mjs",
+    "test:historical-salary": "node --test tests/budget-income.test.mjs tests/historical-salary-ui.test.mjs",
+    "test:spendable": "node --test tests/spendable-balance.test.mjs"
   },
   "dependencies": {
     "firebase": "13.2.0",

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveBudgetIncome } from '../src/services/budget/resolveBudgetIncome.ts';
 import { calculateBudgetProgress } from '../src/services/budget/budgetMath.ts';
+import { resolveMonthlyBudget } from '../src/services/budget/resolveMonthlyBudget.ts';
 
 const salaryCategory = { id: 'salary-id', name: 'Sueldo', type: 'income' };
 const otherIncomeCategory = { id: 'bonus', name: 'Bonificación', type: 'income' };
@@ -167,4 +168,35 @@ test('salary recorded later in the month updates budget base without saving a ne
   assert.equal(first.provisional, true);
   assert.equal(second.amount, 2120000);
   assert.equal(second.provisional, false);
+});
+
+test('salary of months before the first saved plan is available, but no percentages are invented', () => {
+  const savedBudgets = [budget('2026-11', 2100000)];
+  const historicalMovements = [
+    movement('2026-09', 5, 1750000),
+    movement('2026-10', 5, 1850000),
+    movement('2026-11', 5, 2100000),
+  ];
+  for (const [month, expectedSalary] of [['2026-09', 1750000], ['2026-10', 1850000]]) {
+    const plan = resolveMonthlyBudget(savedBudgets, month);
+    assert.equal(plan.budget, null, 'Must not inherit a plan from the future');
+    const income = resolveBudgetIncome({
+      ...base, month, currentMonth: '2026-11',
+      budget: plan.budget, transactions: historicalMovements,
+    });
+    assert.equal(income.amount, expectedSalary);
+    assert.equal(income.source, 'historical_salary');
+    assert.equal(income.provisional, false);
+  }
+  assert.equal(savedBudgets[0].incomeAmount, 2100000);
+});
+
+test('a month without salary and without a previous plan reports missing rather than future salary', () => {
+  const plan = resolveMonthlyBudget([budget('2026-11')], '2026-08');
+  const income = resolveBudgetIncome({
+    ...base, month: '2026-08', budget: plan.budget,
+    transactions: [movement('2026-11', 5, 2400000)],
+  });
+  assert.equal(income.amount, null);
+  assert.equal(income.source, 'missing');
 });

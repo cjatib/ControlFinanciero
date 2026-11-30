@@ -88,3 +88,24 @@ test('all four primary creation forms open centered on iPhone', async () => {
   assert.match(modal, /maxHeight: 'calc\(100dvh/);
   assert.match(modal, /overflow-y-auto overscroll-contain/);
 });
+
+test('savings plan detail opens vertically centered while retaining the scrollable shared dialog', async () => {
+  const savingsPage = await source('pages/SavingsPage.tsx');
+  assert.match(savingsPage, /open=\{Boolean\(selectedPlan\)\}[\s\S]*?onClose=\{closePlanDetails\}\s+centered\s*>/,
+    'the Ahorro detail modal shown from a plan card must be centered');
+  const modal = await source('components/ui/Modal.tsx');
+  assert.match(modal, /centered \? 'items-center/);
+  assert.match(modal, /maxHeight: 'calc\(100dvh/);
+  assert.match(modal, /overflow-y-auto overscroll-contain/);
+});
+
+test('native iPhone month picker is clipped to a salary-width field and remains interactive', async () => {
+  const page = await source('pages/PlanPage.tsx');
+  assert.match(page, /relative flex h-14 w-full min-w-0 max-w-full items-center justify-center overflow-hidden rounded-2xl border/);
+  assert.match(page, /<span aria-hidden="true" className="pointer-events-none truncate text-lg font-semibold text-ink">\s*\{monthTitle\(month\)\}/);
+  assert.match(page, /<input id="budget-month" type="month" value=\{month\} onChange=\{\(e\) => setMonth\(e\.target\.value\)\}/);
+  assert.match(page, /aria-label="Mes de planificación"/);
+  assert.match(page, /className="absolute inset-0 h-full w-full min-w-0 max-w-full cursor-pointer opacity-0" required/);
+  assert.match(page, /id="budget-income"[\s\S]*?className="h-14 w-full rounded-2xl/);
+  assert.match(page, /Los cambios solo afectarán al mes seleccionado/);
+});
