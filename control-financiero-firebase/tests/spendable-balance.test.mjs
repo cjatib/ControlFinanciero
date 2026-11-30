@@ -73,7 +73,7 @@ test('dashboard shows spendable amount and raw movements separately and waits fo
   assert.match(dashboard, /Aportes de ahorro vinculados/);
   assert.match(dashboard, /transactionsLoading \|\| budgetLoading \|\| savingsLoading/);
   assert.match(dashboard, /savingsError \? 'No disponible'/);
-  assert.match(hook, /loading: received.size < ids.length/);
+  assert.match(hook, /loading: !failed && received.size < ids.length/);
   assert.match(hook, /state.key === queryKey/);
   assert.match(distribution, /descuentan de «Disponible para gastar»/);
 });
