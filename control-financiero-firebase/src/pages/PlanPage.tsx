@@ -49,7 +49,7 @@ export function PlanPage() {
   const resolved = resolveMonthlyBudget(budgets, month);
   const source = resolved.budget;
   const budgetIncome = resolveBudgetIncome({ month, budget: source, transactions, categories });
-  const hasRegisteredSalary = budgetIncome.source === 'monthly_salary';
+  const hasRegisteredSalary = budgetIncome.source === 'monthly_salary' || budgetIncome.source === 'historical_salary';
 
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function PlanPage() {
   // Update salary automatically when Movimientos changes, without discarding
   // any unsaved group edits. A provisional/manual amount remains editable.
   useEffect(() => {
-    if ((budgetIncome.source === 'monthly_salary' || budgetIncome.source === 'previous_salary') &&
+    if ((budgetIncome.source === 'monthly_salary' || budgetIncome.source === 'historical_salary' || budgetIncome.source === 'previous_salary') &&
         budgetIncome.amount !== null) {
       setIncome(String(budgetIncome.amount));
     }
@@ -173,15 +173,15 @@ export function PlanPage() {
         <Card className="space-y-4 p-5">
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="budget-month" className="text-sm font-semibold text-slate-200">Mes de planificación</label>
-            {existing ? <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-semibold text-emerald-200">Personalizado</span> : <span className="text-xs text-accent">{resolved.inherited ? "Heredado" : "Sin plan"}</span>}
+            {existing ? <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-semibold text-emerald-200">Personalizado</span> : <span className="text-xs text-accent">{resolved.inherited ? "Heredado" : isHistorical ? "Sin distribución histórica" : "Sin plan"}</span>}
           </div>
           <input id="budget-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
             className="h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-base text-ink" required />
           <p className="text-sm text-slate-400">{monthTitle(month)} · Los cambios solo afectarán al mes seleccionado.</p>
-          <fieldset disabled={isHistorical} className="space-y-3">
+          <fieldset className="space-y-3">
             <label htmlFor="budget-income" className="block text-sm font-semibold text-slate-200">Sueldo base del mes (CLP)</label>
             <input id="budget-income" type="number" inputMode="numeric" min={1} step={1}
-              placeholder="Ejemplo: 1000000" value={income} readOnly={hasRegisteredSalary}
+              placeholder="Ejemplo: 1000000" value={income} readOnly={isHistorical || hasRegisteredSalary}
               onChange={(e) => { setIncome(e.target.value); setSaved(false); }}
               className="h-14 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-xl font-bold text-ink placeholder:text-slate-500 read-only:bg-emerald-300/[0.07] read-only:border-emerald-300/25 disabled:opacity-60" required />
             {hasRegisteredSalary ? (
@@ -212,6 +212,19 @@ export function PlanPage() {
           <p className="text-xs leading-5 text-slate-400">La distribución usa este sueldo para calcular límites. El plan no registra ingresos ni modifica tus movimientos; solo hereda los porcentajes.</p>
         </Card>
 
+        {isHistorical && !source ? (
+          <Card className="space-y-2 p-5">
+            <h2 className="text-lg font-extrabold text-ink">Sin distribución histórica</h2>
+            <p className="text-sm leading-6 text-slate-300">
+              El sueldo de {monthTitle(month)} se consulta en Movimientos, pero no existe un plan
+              de porcentajes guardado para ese mes ni uno anterior. No aplicamos una distribución
+              creada más tarde porque eso alteraría la interpretación del historial.
+            </p>
+            <Link to="/history" className="inline-flex min-h-11 items-center text-sm font-bold text-accent">
+              Consultar movimientos del historial
+            </Link>
+          </Card>
+        ) : (
         <fieldset disabled={isHistorical} className="min-w-0 space-y-5 disabled:opacity-80">
         <Card className="space-y-4 p-5">
           <div className="flex items-center justify-between gap-3">
@@ -334,6 +347,7 @@ export function PlanPage() {
           <Link to="/dashboard" className="block py-2 text-center text-sm text-slate-300">Volver al inicio</Link>
         </div>
         </fieldset>
+        )}
       </form>
     </div>
   );
