@@ -176,8 +176,16 @@ export function PlanPage() {
               <label htmlFor="budget-month" className="text-sm font-semibold text-slate-200">Mes de planificación</label>
               {existing ? <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-semibold text-emerald-200">Personalizado</span> : <span className="text-xs text-accent">{resolved.inherited ? "Heredado" : isHistorical ? "Sin distribución histórica" : "Sin plan"}</span>}
             </div>
-            <input id="budget-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
-              className="box-border h-14 w-full min-w-0 rounded-2xl border border-white/10 bg-white/5 px-4 text-lg font-semibold text-ink" required />
+            {/* iOS Safari gives native month inputs an intrinsic minimum width.
+                Keep the real picker as an invisible hit target inside a sized field. */}
+            <div className="relative flex h-14 w-full min-w-0 max-w-full items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 px-4 focus-within:ring-2 focus-within:ring-accent/50">
+              <span aria-hidden="true" className="pointer-events-none truncate text-lg font-semibold text-ink">
+                {monthTitle(month)}
+              </span>
+              <input id="budget-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
+                aria-label="Mes de planificación"
+                className="absolute inset-0 h-full w-full min-w-0 max-w-full cursor-pointer opacity-0" required />
+            </div>
             <p className="text-xs leading-5 text-slate-400">Los cambios solo afectarán al mes seleccionado.</p>
           </div>
           <fieldset className="space-y-3">
