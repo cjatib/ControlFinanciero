@@ -88,3 +88,13 @@ test('all four primary creation forms open centered on iPhone', async () => {
   assert.match(modal, /maxHeight: 'calc\(100dvh/);
   assert.match(modal, /overflow-y-auto overscroll-contain/);
 });
+
+test('savings plan detail opens vertically centered while retaining the scrollable shared dialog', async () => {
+  const savingsPage = await source('pages/SavingsPage.tsx');
+  assert.match(savingsPage, /open=\{Boolean\(selectedPlan\)\}[\s\S]*?onClose=\{closePlanDetails\}\s+centered\s*>/,
+    'the Ahorro detail modal shown from a plan card must be centered');
+  const modal = await source('components/ui/Modal.tsx');
+  assert.match(modal, /centered \? 'items-center/);
+  assert.match(modal, /maxHeight: 'calc\(100dvh/);
+  assert.match(modal, /overflow-y-auto overscroll-contain/);
+});
