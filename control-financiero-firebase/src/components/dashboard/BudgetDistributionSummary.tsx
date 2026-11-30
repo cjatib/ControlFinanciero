@@ -150,7 +150,8 @@ export function BudgetDistributionSummary({
           <p className="mt-1 text-slate-400">
             Es un objetivo, no dinero ya ahorrado. Solo se registra avance al ingresar aportes en
             {' '}<Link className="font-semibold text-accent" to="/savings">Ahorro</Link>.
-            No se descuenta del saldo de movimientos.
+            Los aportes reales a metas vinculadas se descuentan de «Disponible para gastar» en Inicio,
+            pero no del saldo contable de movimientos. No descontamos las metas antes de que se aporte.
           </p>
         </div>
       ) : (
