@@ -31,6 +31,7 @@ export function useBudgetSavings(groups: BudgetGroup[], month: string) {
     const received = new Set<string>();
     const amounts: Record<string, number> = {};
     let active = true;
+    let failed = false;
     setState({ key: queryKey, totals: {}, loading: true, error: null });
 
     const unsubscribers = ids.map((planId) =>
@@ -50,12 +51,13 @@ export function useBudgetSavings(groups: BudgetGroup[], month: string) {
           setState({
             key: queryKey,
             totals: { ...amounts },
-            loading: received.size < ids.length,
-            error: null,
+            loading: !failed && received.size < ids.length,
+            error: failed ? 'No fue posible consultar los aportes de uno o más planes de ahorro.' : null,
           });
         },
         () => {
           if (!active) return;
+          failed = true;
           setState({
             key: queryKey,
             totals: { ...amounts },
