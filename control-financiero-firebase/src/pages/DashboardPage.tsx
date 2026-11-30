@@ -15,6 +15,7 @@ import { calculateBudgetProgress } from '@/services/budget/budgetMath';
 import { previousMonth } from '@/services/analytics/financialAnalytics';
 import { resolveMonthlyBudget } from '@/services/budget/resolveMonthlyBudget';
 import { resolveBudgetIncome } from '@/services/budget/resolveBudgetIncome';
+import type { ResolvedBudgetIncome } from '@/services/budget/resolveBudgetIncome';
 import { calculateSummary, filterTransactionsByMonth, getCurrentMonthValue } from '@/services/summary/summaryService';
 import type { BudgetGroup } from '@/types/budget';
 
@@ -31,21 +32,52 @@ function MonthPicker({ month, onChange }: { month: string; onChange: (value: str
   );
 }
 
-function EmptyBudgetCard() {
+function EmptyBudgetCard({
+  income, month, currency,
+}: {
+  income: ResolvedBudgetIncome;
+  month: string;
+  currency: 'CLP';
+}) {
+  const historical = month < getCurrentMonthValue();
+  const registeredSalary = income.source === 'historical_salary' || income.source === 'monthly_salary';
   return (
     <Card className="space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-extrabold text-ink">Distribución del sueldo</h2>
+          <h2 className="text-xl font-extrabold text-ink">
+            {historical ? 'Sin distribución histórica' : 'Distribución del sueldo'}
+          </h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            Crea tu presupuesto mensual con cuantos grupos necesites. Aquí verás lo gastado, ahorrado y lo que falta para cada objetivo.
+            {historical
+              ? 'No existe un plan guardado para este mes ni uno anterior. Los porcentajes creados después no se aplican retroactivamente.'
+              : 'Todavía no hay un plan de distribución para este mes. Configúralo para medir tus gastos y objetivos.'}
           </p>
         </div>
         <span className="rounded-2xl bg-accent/15 p-3 text-2xl" aria-hidden="true">📊</span>
       </div>
-      <Link to="/plan" className="flex min-h-12 items-center justify-center rounded-2xl bg-accent px-4 text-sm font-extrabold text-slate-950">
-        Configurar mi plan
-      </Link>
+      {registeredSalary && income.amount !== null ? (
+        <div className="rounded-xl border border-emerald-300/20 bg-emerald-300/[0.06] p-3">
+          <p className="text-xs font-semibold text-emerald-300">Sueldo registrado en Movimientos · {month}</p>
+          <p className="mt-1 text-2xl font-extrabold text-ink">{formatCurrency(income.amount, currency)}</p>
+        </div>
+      ) : income.amount !== null ? (
+        <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-3">
+          <p className="text-xs font-semibold text-amber-200">Sueldo base provisional · {month}</p>
+          <p className="mt-1 text-2xl font-extrabold text-ink">{formatCurrency(income.amount, currency)}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-400">No hay un sueldo registrado para este mes.</p>
+      )}
+      {historical ? (
+        <Link to="/history" className="flex min-h-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-4 text-sm font-bold text-slate-100">
+          Ver movimientos históricos
+        </Link>
+      ) : (
+        <Link to={'/plan?month=' + month} className="flex min-h-12 items-center justify-center rounded-2xl bg-accent px-4 text-sm font-extrabold text-slate-950">
+          Configurar mi plan
+        </Link>
+      )}
     </Card>
   );
 }
@@ -161,7 +193,7 @@ export function DashboardPage() {
             </Card>
           ) : null}
         </>
-      ) : <EmptyBudgetCard />}
+      ) : <EmptyBudgetCard income={budgetIncome} month={month} currency={currency} />}
 
       <FinancialInsights
         currency={currency}
