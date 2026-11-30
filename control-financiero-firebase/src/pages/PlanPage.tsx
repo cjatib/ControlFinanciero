@@ -171,13 +171,15 @@ export function PlanPage() {
       ) : null}
       <form onSubmit={handleSubmit} className="space-y-5">
         <Card className="space-y-4 p-5">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="budget-month" className="text-sm font-semibold text-slate-200">Mes de planificación</label>
-            {existing ? <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-semibold text-emerald-200">Personalizado</span> : <span className="text-xs text-accent">{resolved.inherited ? "Heredado" : isHistorical ? "Sin distribución histórica" : "Sin plan"}</span>}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="budget-month" className="text-sm font-semibold text-slate-200">Mes de planificación</label>
+              {existing ? <span className="rounded-full bg-emerald-300/15 px-3 py-1 text-xs font-semibold text-emerald-200">Personalizado</span> : <span className="text-xs text-accent">{resolved.inherited ? "Heredado" : isHistorical ? "Sin distribución histórica" : "Sin plan"}</span>}
+            </div>
+            <input id="budget-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
+              className="box-border h-14 w-full min-w-0 rounded-2xl border border-white/10 bg-white/5 px-4 text-lg font-semibold text-ink" required />
+            <p className="text-xs leading-5 text-slate-400">Los cambios solo afectarán al mes seleccionado.</p>
           </div>
-          <input id="budget-month" type="month" value={month} onChange={(e) => setMonth(e.target.value)}
-            className="h-12 w-full rounded-2xl border border-white/10 bg-white/5 px-4 text-base text-ink" required />
-          <p className="text-sm text-slate-400">{monthTitle(month)} · Los cambios solo afectarán al mes seleccionado.</p>
           <fieldset className="space-y-3">
             <label htmlFor="budget-income" className="block text-sm font-semibold text-slate-200">Sueldo base del mes (CLP)</label>
             <input id="budget-income" type="number" inputMode="numeric" min={1} step={1}
