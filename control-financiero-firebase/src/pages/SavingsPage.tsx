@@ -253,6 +253,7 @@ export function SavingsPage() {
             : ''
         }
         onClose={closePlanDetails}
+        centered
       >
         {selectedPlan ? (
           <div className="space-y-5">
