@@ -99,11 +99,13 @@ test('savings plan detail opens vertically centered while retaining the scrollab
   assert.match(modal, /overflow-y-auto overscroll-contain/);
 });
 
-test('plan month selector matches salary field height without replacing the native month picker', async () => {
+test('native iPhone month picker is clipped to a salary-width field and remains interactive', async () => {
   const page = await source('pages/PlanPage.tsx');
+  assert.match(page, /relative flex h-14 w-full min-w-0 max-w-full items-center justify-center overflow-hidden rounded-2xl border/);
+  assert.match(page, /<span aria-hidden="true" className="pointer-events-none truncate text-lg font-semibold text-ink">\s*\{monthTitle\(month\)\}/);
   assert.match(page, /<input id="budget-month" type="month" value=\{month\} onChange=\{\(e\) => setMonth\(e\.target\.value\)\}/);
-  assert.match(page, /className="box-border h-14 w-full min-w-0 rounded-2xl border border-white\/10 bg-white\/5 px-4 text-lg font-semibold text-ink" required \/>/);
+  assert.match(page, /aria-label="Mes de planificación"/);
+  assert.match(page, /className="absolute inset-0 h-full w-full min-w-0 max-w-full cursor-pointer opacity-0" required/);
   assert.match(page, /id="budget-income"[\s\S]*?className="h-14 w-full rounded-2xl/);
   assert.match(page, /Los cambios solo afectarán al mes seleccionado/);
-  assert.doesNotMatch(page, /\{monthTitle\(month\)\} · Los cambios/);
 });
