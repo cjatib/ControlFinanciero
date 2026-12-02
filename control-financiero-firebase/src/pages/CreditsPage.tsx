@@ -280,6 +280,7 @@ export function CreditsPage() {
             : ''
         }
         onClose={closeCreditDetails}
+        centered
       >
         {selectedCredit ? (
           <div className="space-y-5">
@@ -368,6 +369,7 @@ export function CreditsPage() {
         open={installmentModalOpen && Boolean(selectedCredit)}
         title={selectedInstallment ? 'Editar cuota' : 'Registrar cuota'}
         description="Registra el monto y la fecha del pago."
+        centered
         onClose={closeInstallmentModal}
       >
         {selectedCredit ? (
