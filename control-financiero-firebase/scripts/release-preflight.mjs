@@ -45,7 +45,15 @@ assert.equal(lock.packages['node_modules/firebase'].version, pkg.dependencies.fi
 
 if (!ci) {
   const branch = execFileSync('git', ['branch', '--show-current'], { cwd: root, encoding: 'utf8' }).trim();
-  assert.equal(branch, 'feature/control-financiero-v2', 'No estás en la rama V2 validada.');
+  const releaseBranches = ['main', 'feature/control-financiero-v2'];
+  assert.ok(releaseBranches.includes(branch),
+    'Debes preparar la publicación desde main o desde la rama V2 validada.');
+  if (branch === 'main') {
+    const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    const remoteMain = execFileSync('git', ['rev-parse', 'refs/remotes/origin/main'], { cwd: root, encoding: 'utf8' }).trim();
+    assert.equal(head, remoteMain,
+      'main local no coincide con origin/main. Ejecuta git fetch origin y actualiza main antes de publicar.');
+  }
   const status = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim();
   assert.equal(status, '', 'Hay cambios locales sin confirmar. Revísalos antes de preparar live.');
 
