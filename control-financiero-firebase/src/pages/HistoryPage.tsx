@@ -149,6 +149,7 @@ export function HistoryPage() {
         open={modalOpen}
         title="Editar movimiento"
         description="Corrige el monto, la categoría o la fecha."
+        centered
         onClose={closeModal}
         footer={
           <div className="flex flex-col gap-2">
