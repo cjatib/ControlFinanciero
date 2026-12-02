@@ -109,3 +109,31 @@ test('native iPhone month picker is clipped to a salary-width field and remains 
   assert.match(page, /id="budget-income"[\s\S]*?className="h-14 w-full rounded-2xl/);
   assert.match(page, /Los cambios solo afectarán al mes seleccionado/);
 });
+
+test('history editor, credit detail and installment editor use centered iPhone dialogs', async () => {
+  const history = await source('pages/HistoryPage.tsx');
+  const credits = await source('pages/CreditsPage.tsx');
+  const modal = await source('components/ui/Modal.tsx');
+
+  assert.match(
+    history,
+    /<Modal\s+open=\{modalOpen\}\s+title="Editar movimiento"[\s\S]*?\scentered\s+onClose=\{closeModal\}/,
+    'Historias: Editar movimiento must open vertically centered',
+  );
+  assert.match(
+    credits,
+    /<Modal\s+open=\{Boolean\(selectedCredit\)\}[\s\S]*?onClose=\{closeCreditDetails\}\s+centered\s*>/,
+    'Creditos: detail modal must open vertically centered',
+  );
+  assert.match(
+    credits,
+    /<Modal\s+open=\{installmentModalOpen && Boolean\(selectedCredit\)\}[\s\S]*?\scentered\s+onClose=\{closeInstallmentModal\}/,
+    'Creditos: installment form must open vertically centered',
+  );
+
+  // The shared modal already has an internal scroll area and a bounded iOS height.
+  assert.match(modal, /centered \? 'items-center pb-3'/);
+  assert.match(modal, /maxHeight: 'calc\(100dvh/);
+  assert.match(modal, /min-h-0 flex-1 overflow-y-auto overscroll-contain/);
+  assert.match(modal, /env\(safe-area-inset-bottom\)/);
+});
