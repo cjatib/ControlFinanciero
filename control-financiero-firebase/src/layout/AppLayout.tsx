@@ -114,6 +114,7 @@ export function AppLayout() {
   const isSecondary = SECONDARY_NAV_ITEMS.some((item) => location.pathname.startsWith(item.to));
   const onTransactionsScreen = location.pathname === '/transactions';
   const onSavingsScreen = location.pathname === '/savings';
+  const onPlanScreen = location.pathname === '/plan';
 
   useEffect(() => {
     setMoreOpen(false);
@@ -129,18 +130,23 @@ export function AppLayout() {
   }, [moreOpen]);
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden">
+    <div className={cn('relative overflow-x-hidden', onPlanScreen ? 'h-[100dvh] overflow-y-hidden' : 'min-h-[100dvh]')}>
       <div className="pointer-events-none absolute inset-0 bg-noise opacity-90" />
-      <div className="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col px-4 pt-5 sm:max-w-6xl sm:px-6 lg:px-8"
+      {/* Plan uses its own scroll viewport above the fixed mobile navigation.
+          Keeping the scroll boundary above the nav prevents category checkboxes,
+          fields and save actions from passing underneath navigation on iOS. */}
+      <div className={cn('relative mx-auto flex w-full max-w-md flex-col px-4 pt-5 sm:max-w-6xl sm:px-6 lg:px-8',
+        onPlanScreen ? 'h-full min-h-0' : 'min-h-[100dvh]')}
         style={{ paddingBottom: 'calc(7rem + env(safe-area-inset-bottom))' }}>
-        <main className="flex-1 space-y-6 pt-2">
+        <main className={cn('flex-1 space-y-6 pt-2',
+          onPlanScreen ? 'min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain' : '')}>
           <PwaUpdateBanner />
           <InstallPromptBanner />
           <Outlet />
         </main>
       </div>
 
-      {!onTransactionsScreen && !onSavingsScreen && !isSecondary && !moreOpen ? (
+      {!onTransactionsScreen && !onSavingsScreen && !onPlanScreen && !isSecondary && !moreOpen ? (
         <Link
           to="/transactions?create=1"
           className="fixed right-4 z-30 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-slate-950 shadow-[0_10px_24px_rgba(183,198,250,0.26)] transition hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/50 sm:right-8 sm:h-14 sm:w-14"
