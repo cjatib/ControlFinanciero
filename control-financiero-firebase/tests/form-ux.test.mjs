@@ -137,3 +137,27 @@ test('history editor, credit detail and installment editor use centered iPhone d
   assert.match(modal, /min-h-0 flex-1 overflow-y-auto overscroll-contain/);
   assert.match(modal, /env\(safe-area-inset-bottom\)/);
 });
+
+
+test('Plan isolates scrolling above bottom navigation and hides the floating create shortcut on iPhone', async () => {
+  const layout = await source('layout/AppLayout.tsx');
+  assert.match(layout, /const onPlanScreen = location\.pathname === '\/plan'/);
+  assert.match(layout, /onPlanScreen \? 'h-\[100dvh\] overflow-y-hidden' : 'min-h-\[100dvh\]'/);
+  assert.match(layout, /onPlanScreen \? 'h-full min-h-0' : 'min-h-\[100dvh\]'/);
+  assert.match(layout, /onPlanScreen \? 'min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain' : ''/);
+  assert.match(layout, /paddingBottom: 'calc\(7rem \+ env\(safe-area-inset-bottom\)\)'/);
+  assert.match(layout, /!onTransactionsScreen && !onSavingsScreen && !onPlanScreen && !isSecondary && !moreOpen/);
+  assert.match(layout, /aria-label="Navegación principal"/);
+});
+
+test('Savings entry create and edit dialogs are centered without changing savings logic', async () => {
+  const savings = await source('pages/SavingsPage.tsx');
+  assert.match(
+    savings,
+    /open=\{entryModalOpen && Boolean\(selectedPlan\)\}[\s\S]*?description="Anota cuánto ahorraste y cuándo\."[\s\S]*?onClose=\{closeEntryModal\}\s+centered\s*>/,
+  );
+  assert.match(savings, /<SavingsEntryForm initialValue=\{selectedEntry\} onSubmit=\{handleSaveEntry\} onCancel=\{closeEntryModal\} \/>/);
+  const modal = await source('components/ui/Modal.tsx');
+  assert.match(modal, /centered \? 'items-center pb-3'/);
+  assert.match(modal, /min-h-0 flex-1 overflow-y-auto overscroll-contain/);
+});
