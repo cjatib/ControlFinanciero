@@ -137,8 +137,6 @@ export function AppLayout() {
           fields and save actions from passing underneath navigation on iOS. */}
       <div className={cn('relative mx-auto flex w-full max-w-md flex-col px-4 pt-5 sm:max-w-6xl sm:px-6 lg:px-8',
         onPlanScreen ? 'h-full min-h-0' : 'min-h-[100dvh]')}
-        // The navigation takes ~4.75rem including its bottom offset. Keep only
-        // a small breathing gap in Plan; the previous 7rem left a large dead band.
         style={{ paddingBottom: onPlanScreen
           ? 'calc(5.25rem + env(safe-area-inset-bottom))'
           : 'calc(7rem + env(safe-area-inset-bottom))' }}>
