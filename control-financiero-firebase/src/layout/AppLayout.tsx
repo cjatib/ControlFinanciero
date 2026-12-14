@@ -185,7 +185,8 @@ export function AppLayout() {
         </>
       ) : null}
 
-      <nav className="fixed inset-x-0 z-40 px-2.5 sm:px-6" style={{ bottom: 'calc(0.4rem + env(safe-area-inset-bottom))' }}
+      <nav className={cn('inset-x-0 z-40 px-2.5 sm:px-6', onPlanScreen ? 'absolute' : 'fixed')}
+        style={{ bottom: 'calc(0.4rem + env(safe-area-inset-bottom))' }}
         aria-label="Navegación principal">
         <div className="mx-auto grid max-w-md grid-cols-5 items-stretch gap-0.5 rounded-[1.45rem] border border-white/10 bg-[#242630]/95 p-1.5 shadow-glow backdrop-blur-xl sm:max-w-2xl">
           {MAIN_NAV_ITEMS.map((item) => {
