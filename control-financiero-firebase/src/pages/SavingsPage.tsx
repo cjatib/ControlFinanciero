@@ -353,6 +353,7 @@ export function SavingsPage() {
         title={selectedEntry ? 'Editar ingreso de ahorro' : 'Registrar ingreso de ahorro'}
         description="Anota cuánto ahorraste y cuándo."
         onClose={closeEntryModal}
+        centered
       >
         <SavingsEntryForm initialValue={selectedEntry} onSubmit={handleSaveEntry} onCancel={closeEntryModal} />
       </Modal>
