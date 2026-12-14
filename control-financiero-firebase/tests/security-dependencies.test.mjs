@@ -48,3 +48,17 @@ test('Firebase remains on the validated major while updating only transitive too
   assert.equal(lock.packages['node_modules/firebase'].version, pkg.dependencies.firebase);
   assert.equal(lock.packages[''].dependencies.firebase, pkg.dependencies.firebase);
 });
+
+test('websocket-driver override and lockfile use patched release 0.8.3 or newer', () => {
+  const override = pkg.overrides?.['websocket-driver'];
+  assert.ok(override && atLeast(override, '0.8.3'), 'websocket-driver must be patched after December advisories');
+  const entries = Object.entries(lock.packages).filter(([name]) =>
+    /(?:^|\/)node_modules\/websocket-driver$/.test(name),
+  );
+  assert.ok(entries.length >= 1, 'Missing resolved websocket-driver package');
+  for (const [name, resolved] of entries) {
+    assert.equal(resolved.version, override, 'Unpatched websocket-driver at ' + name);
+    assert.match(resolved.resolved, /websocket-driver-0\.8\.3\.tgz$/, 'Unexpected driver tarball');
+    assert.match(resolved.integrity, /^sha512-/, 'Missing websocket-driver integrity');
+  }
+});
