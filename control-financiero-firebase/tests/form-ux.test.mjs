@@ -147,6 +147,7 @@ test('Plan isolates scrolling above bottom navigation and hides the floating cre
   assert.match(layout, /onPlanScreen \? 'min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain' : ''/);
   assert.match(layout, /paddingBottom: 'calc\(7rem \+ env\(safe-area-inset-bottom\)\)'/);
   assert.match(layout, /!onTransactionsScreen && !onSavingsScreen && !onPlanScreen && !isSecondary && !moreOpen/);
+  assert.match(layout, /onPlanScreen \? 'absolute' : 'fixed'/);
   assert.match(layout, /aria-label="Navegación principal"/);
 });
 
